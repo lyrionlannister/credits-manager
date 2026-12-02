@@ -11,7 +11,7 @@ RUN --mount=type=cache,target=/tmp/composer-cache \
 COPY . .
 RUN composer dump-autoload --optimize --no-dev
 
-FROM docker.io/library/php:8.5-fpm-alpine
+FROM docker.io/library/php:8.6-fpm-alpine
 WORKDIR /var/www/html
 
 # `APK_CACHE_DATE` (ci.yml) invalida esta capa una vez al día: si no, el cache-from de GH Actions
