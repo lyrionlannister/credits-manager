@@ -267,75 +267,78 @@ class PagoService
     }
 
     /**
-     * Cotiza el pago total anticipado del crédito (Ley 1555 de 2012: prepago sin
-     * penalización, con "liquidación de intereses al día del pago"). Reemplaza por
-     * completo el interés fijo del cronograma por un interés simple prorrateado por
-     * días transcurridos desde el último pago (o desde el desembolso, si aún no ha
-     * pagado nada) — los días transcurridos ya incluyen cualquier atraso, así que la
-     * mora queda cubierta sin contarla dos veces. Pendiente de confirmar con el
-     * cliente; ver alternativa híbrida comentada más abajo.
+     * Cotiza el pago total anticipado (Ley 1555 de 2012: prepago sin penalización). Cobra el capital realmente
+     * pendiente, el interés de las cuotas ya vencidas tal como quedó pactado en el plan (ese periodo ya se cumplió)
+     * y, del periodo en curso, solo el interés causado por días sobre el capital pendiente. Lo que ya se pagó de
+     * interés se descuenta de cada parte: así un pago tardío no deja interés vencido sin cobrar y un pago anticipado
+     * de la cuota en curso no se cobra dos veces. Si ya vencieron todas las cuotas no hay periodo en curso y no corre
+     * interés por días (así liquida DDA los créditos ya vencidos: capital más cuotas vencidas).
      *
-     * `$fechaPago` permite registrar una liquidación que el cliente pagó antes de que se capturara: los días se
-     * cuentan hasta esa fecha y no hasta hoy.
+     * `$fechaPago` permite registrar una liquidación que el cliente pagó antes de que se capturara: todo se cuenta
+     * hasta esa fecha y no hasta hoy.
      */
     public function calcularLiquidacion(Credito $credito, ?string $fechaPago = null): array
     {
         $this->exigirDesembolsado($credito);
 
-        $capitalPendiente = $this->capitalPendienteReal($credito);
-
-        $fechaReferencia = $this->pagos->ultimoPago($credito->id)?->fecha_pago ?? $credito->fecha_desembolso;
         $fechaCorte = $fechaPago !== null ? CarbonImmutable::parse($fechaPago, 'America/Bogota')->startOfDay() : now();
+        $corte = $fechaCorte->copy()->startOfDay();
+        $desembolso = $credito->fecha_desembolso->copy()->startOfDay();
+        $limiteInferior = $this->pagos->ultimoPago($credito->id)?->fecha_pago ?? $credito->fecha_desembolso;
 
-        if ($fechaCorte->lt($fechaReferencia->copy()->startOfDay())) {
+        if ($fechaCorte->lt($limiteInferior->copy()->startOfDay())) {
             throw ValidationException::withMessages(['fecha_pago' => __('validation.custom.fecha_pago.anterior_a_la_referencia')]);
         }
 
-        $diasTranscurridos = (int) $fechaReferencia->diffInDays($fechaCorte);
+        $cuotas = $this->cuotas->todasPorCredito($credito->id);
+        $capitalPendiente = $this->capitalPendienteReal($credito, $cuotas);
+        [$vencidas, $noVencidas] = $cuotas->partition(fn (Cuota $cuota) => $cuota->fecha_vencimiento->lt($corte));
+
+        $interesVencido = Dinero::cero();
+        foreach ($vencidas as $cuota) {
+            $interesVencido = $interesVencido->sumar($this->interesPendienteDeCuota($cuota));
+        }
 
         $tasaDiaria = $credito->tasaMensual() / 100 / TipoPago::Mensual->diasPorPeriodo();
+        $ultimoVencimiento = $vencidas->max(fn (Cuota $cuota) => $cuota->fecha_vencimiento->copy()->startOfDay());
+        $fechaReferencia = $noVencidas->isEmpty()
+            ? $corte
+            : ($ultimoVencimiento !== null && $ultimoVencimiento->gt($desembolso) ? $ultimoVencimiento : $desembolso);
+        $diasTranscurridos = (int) $fechaReferencia->diffInDays($corte);
 
-        $interes = $capitalPendiente->multiplicarPorTasa($tasaDiaria * $diasTranscurridos);
+        $interesPagadoEnCurso = Dinero::cero();
+        foreach ($noVencidas as $cuota) {
+            $interesPagadoEnCurso = $interesPagadoEnCurso->sumar($this->interesPagadoDeCuota($cuota));
+        }
+        $interesPeriodo = $capitalPendiente->multiplicarPorTasa($tasaDiaria * $diasTranscurridos)->restar($interesPagadoEnCurso)->noNegativo();
+
+        $interes = $interesVencido->sumar($interesPeriodo);
         $otrosGastos = $this->otrosGastosLiquidacion($credito, $fechaCorte);
         $total = $capitalPendiente->sumar($interes)->sumar($otrosGastos);
-
-        /*
-         * Alternativa híbrida (comentada, pendiente de confirmación del cliente):
-         * en vez de reemplazar todo el interés del cronograma, cobrar el valor ya
-         * fijado de las cuotas vencidas/pendientes (capital + interés tal cual, porque
-         * ese período ya se cumplió) más el capital de las cuotas futuras (sin su
-         * interés fijo, porque aún no se cumple el período) más el interés prorrateado
-         * solo del período en curso (desde el vencimiento de la última cuota ya
-         * cubierta, o desde el desembolso si aún no vence la primera).
-         *
-         * $fechaReferenciaHibrida = $credito->cuotas()
-         *     ->where('estado', EstadoCuota::Pagada)
-         *     ->orderByDesc('numero_cuota')
-         *     ->value('fecha_vencimiento') ?? $credito->fecha_desembolso;
-         * $diasTranscurridosHibrida = (int) $fechaReferenciaHibrida->diffInDays(now());
-         *
-         * $valorCuotasNoFuturas = $credito->cuotas()
-         *     ->whereIn('estado', [EstadoCuota::Pendiente, EstadoCuota::Vencida])
-         *     ->where('fecha_vencimiento', '<=', now())
-         *     ->sum(DB::raw('valor - valor_pagado'));
-         * $capitalCuotasFuturas = $credito->cuotas()
-         *     ->where('fecha_vencimiento', '>', now())
-         *     ->sum('valor_capital');
-         *
-         * $interesHibrido = round($capitalPendiente * $tasaDiaria * $diasTranscurridosHibrida, 2);
-         * $totalHibrido = round($valorCuotasNoFuturas + $capitalCuotasFuturas + $interesHibrido, 2);
-         */
 
         return [
             'capital_pendiente' => $capitalPendiente,
             'dias_transcurridos' => $diasTranscurridos,
             'tasa_diaria' => $tasaDiaria,
+            'interes_cuotas_vencidas' => $interesVencido,
+            'cuotas_vencidas' => $vencidas->filter(fn (Cuota $cuota) => $cuota->estado !== EstadoCuota::Pagada)->count(),
+            'interes_periodo' => $interesPeriodo,
             'interes' => $interes,
             'otros_gastos' => $otrosGastos,
             'total' => $total,
             'fecha_referencia' => $fechaReferencia->toDateString(),
             'fecha_pago' => $fechaCorte->toDateString(),
         ];
+    }
+
+    private function interesPagadoDeCuota(Cuota $cuota): Dinero
+    {
+        return AplicadorPagoPlan::desglosePagado($cuota->valor_pagado, $cuota->valor_interes, $cuota->valor_otros_gastos)['interes'];
+    }
+
+    private function interesPendienteDeCuota(Cuota $cuota): Dinero
+    {
+        return $cuota->valor_interes->restar($this->interesPagadoDeCuota($cuota))->noNegativo();
     }
 
     /**
@@ -760,11 +763,11 @@ class PagoService
      * de lo efectivamente pagado (`valor_pagado - valor_interes`), no del cronograma
      * teórico que genera `AmortizacionCalculator`.
      */
-    private function capitalPendienteReal(Credito $credito): Dinero
+    private function capitalPendienteReal(Credito $credito, ?Collection $cuotas = null): Dinero
     {
         $capitalRestante = $credito->valor_prestamo;
 
-        foreach ($this->cuotas->todasPorCredito($credito->id) as $cuota) {
+        foreach ($cuotas ?? $this->cuotas->todasPorCredito($credito->id) as $cuota) {
             $capitalRestante = $capitalRestante->restar(AplicadorPagoPlan::desglosePagado($cuota->valor_pagado, $cuota->valor_interes, $cuota->valor_otros_gastos)['capital']);
         }
 

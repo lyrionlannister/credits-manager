@@ -86,7 +86,7 @@ class LiquidarCreditoValidationTest extends TestCase
     {
         $this->actingAsAdmin();
         $credito = $this->crearCredito($this->crearCliente(), ['fecha_desembolso' => now()->subDays(40)->toDateString()]);
-        $this->crearCuota($credito, ['valor' => 300]);
+        $this->crearCuota($credito, ['valor' => 300, 'fecha_vencimiento' => now()->addDays(10)->toDateString()]);
         $fechaPago = now('America/Bogota')->subDays(10)->toDateString();
 
         $this->getJson("/api/v1/creditos/{$credito->id}/liquidacion?fecha_pago={$fechaPago}")
@@ -170,7 +170,8 @@ class LiquidarCreditoValidationTest extends TestCase
         $respuesta = $this->getJson("/api/v1/creditos/{$credito->id}/liquidacion");
 
         $respuesta->assertStatus(200)->assertJsonStructure([
-            'capital_pendiente', 'dias_transcurridos', 'tasa_diaria', 'interes', 'total', 'fecha_referencia',
+            'capital_pendiente', 'dias_transcurridos', 'tasa_diaria', 'interes_cuotas_vencidas', 'cuotas_vencidas', 'interes_periodo',
+            'interes', 'otros_gastos', 'total', 'fecha_referencia', 'fecha_pago',
         ]);
         $this->assertDatabaseCount('pagos', 0);
     }
