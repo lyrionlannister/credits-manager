@@ -11,7 +11,7 @@ export const SettlementQuoteCard: FC<SettlementQuoteCardProps> = ({ cotizacion }
             <p className="mt-1 font-semibold text-gray-800 dark:text-white/90">{formatMoney(cotizacion.capital_pendiente)}</p>
         </div>
         <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Días transcurridos</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Días del periodo en curso</p>
             <p className="mt-1 font-semibold text-gray-800 dark:text-white/90">
                 {cotizacion.dias_transcurridos} (del {formatDateEs(cotizacion.fecha_referencia)} al {formatDateEs(cotizacion.fecha_pago)})
             </p>
@@ -19,6 +19,10 @@ export const SettlementQuoteCard: FC<SettlementQuoteCardProps> = ({ cotizacion }
         <div>
             <p className="text-sm text-gray-500 dark:text-gray-400">Interés calculado</p>
             <p className="mt-1 font-semibold text-gray-800 dark:text-white/90">{formatMoney(cotizacion.interes)}</p>
+            <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
+                Cuotas vencidas ({cotizacion.cuotas_vencidas}): {formatMoney(cotizacion.interes_cuotas_vencidas)} · Periodo en curso:{' '}
+                {formatMoney(cotizacion.interes_periodo)}
+            </p>
         </div>
         <div>
             <p className="text-sm text-gray-500 dark:text-gray-400">Otros gastos</p>
