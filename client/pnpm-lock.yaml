@@ -27,8 +27,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
       apexcharts:
-        specifier: ^8.7.0
-        version: 8.7.0
+        specifier: ^8.10.0
+        version: 8.10.0
       flatpickr:
         specifier: ^4.6.13
         version: 4.6.13
@@ -49,7 +49,7 @@ importers:
         version: 19.3.1
       react-apexcharts:
         specifier: ^1.9.0
-        version: 1.9.0(apexcharts@8.7.0)(react@19.3.1)
+        version: 1.9.0(apexcharts@8.10.0)(react@19.3.1)
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
@@ -822,11 +822,11 @@ packages:
     resolution: {integrity: sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==}
     engines: {node: '>=10'}
 
-  apex-commons@0.8.4:
-    resolution: {integrity: sha512-RRv31MAzpSW3Dmjx/hLuuOZFCstFnBnhkIoQ7iodaZY3WSZKCXzQ41ypBhMcvy+6LxENt/rTANvTqt5NR+trTA==}
+  apex-commons@0.11.1:
+    resolution: {integrity: sha512-NZSuYHD8Yhag7c9a7eeRoYjd01XaIRQ5bE2KBgZU3J59FSs9CzZa7kzYIIs5ibLfEGES3ShbD8aDYhqrMisKSQ==}
 
-  apexcharts@8.7.0:
-    resolution: {integrity: sha512-HHpMlM4QvLXFLL6hyn1iivF+3IyoCrBEXYcV9elJuT+Dc4At9P5+RAaSYA1onOrcXg59+VTAsnyUDdm4GRhUfA==}
+  apexcharts@8.10.0:
+    resolution: {integrity: sha512-aX0/ukrXT0Cg9rHdFAmDgOFnEAq4zb263oZtlWHENP1xx+15iYS2hRKlQC4JCU54AO8Iwkw70LCk2FEr8hYL8A==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
 
   aria-query@5.3.0:
@@ -2351,11 +2351,11 @@ snapshots:
 
   ansi-styles@5.2.0: {}
 
-  apex-commons@0.8.4: {}
+  apex-commons@0.11.1: {}
 
-  apexcharts@8.7.0:
+  apexcharts@8.10.0:
     dependencies:
-      apex-commons: 0.8.4
+      apex-commons: 0.11.1
 
   aria-query@5.3.0:
     dependencies:
@@ -2836,9 +2836,9 @@ snapshots:
     dependencies:
       hookified: 2.2.0
 
-  react-apexcharts@1.9.0(apexcharts@8.7.0)(react@19.3.1):
+  react-apexcharts@1.9.0(apexcharts@8.10.0)(react@19.3.1):
     dependencies:
-      apexcharts: 8.7.0
+      apexcharts: 8.10.0
       prop-types: 15.8.1
       react: 19.3.1
 
