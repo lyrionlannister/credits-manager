@@ -7,6 +7,7 @@ use App\Soporte\Models\AccesoSoporte;
 use App\Usuarios\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Tests\Concerns\ActsAsAdmin;
 use Tests\Concerns\AfirmaAuditoria;
 use Tests\Concerns\CreatesAuditoriaFixtures;
@@ -136,6 +137,44 @@ class AccesoSoporteTest extends TestCase
         $this->assertSame('expirado', AccesoSoporte::findOrFail((int) $acceso['id'])->estado->value);
         $this->assertEventoAuditoria('cancelar', 'soporte', 'acceso_soporte', (int) $acceso['id']);
         $this->getJson('/api/v1/clientes')->assertForbidden();
+    }
+
+    public function test_el_superadmin_lista_sus_accesos_con_el_nombre_de_la_empresa(): void
+    {
+        $acceso = $this->solicitar();
+
+        $this->comoSuperAdmin();
+        $this->getJson('/api/v1/accesos-soporte')
+            ->assertOk()
+            ->assertJsonCount(1, 'accesos')
+            ->assertJsonPath('accesos.0.id', $acceso['id'])
+            ->assertJsonPath('accesos.0.empresa.nombre_empresa', $this->empresa->nombre_empresa);
+    }
+
+    public function test_el_admin_de_la_empresa_lista_los_accesos_con_el_nombre_de_la_empresa(): void
+    {
+        $acceso = $this->solicitar();
+
+        $this->comoAdmin();
+        $this->getJson('/api/v1/accesos-soporte')
+            ->assertOk()
+            ->assertJsonCount(1, 'accesos')
+            ->assertJsonPath('accesos.0.id', $acceso['id'])
+            ->assertJsonPath('accesos.0.empresa.nombre_empresa', $this->empresa->nombre_empresa);
+    }
+
+    public function test_la_solicitud_nombra_la_empresa_en_la_auditoria_y_en_la_notificacion(): void
+    {
+        $adminDeOtraEmpresa = $this->actingAsRolConPermisos('admin', [], $this->crearEmpresaDePrueba());
+        $acceso = $this->solicitar();
+
+        $evento = $this->assertEventoAuditoria('crear', 'soporte', 'acceso_soporte', (int) $acceso['id']);
+        $this->assertStringContainsString($this->empresa->nombre_empresa, $evento['descripcion']);
+
+        $notificaciones = DB::table('notificaciones')->where('usuario_id', $this->admin->id)->get();
+        $this->assertCount(1, $notificaciones);
+        $this->assertStringContainsString($this->empresa->nombre_empresa, $notificaciones->first()->mensaje);
+        $this->assertDatabaseMissing('notificaciones', ['usuario_id' => $adminDeOtraEmpresa->id]);
     }
 
     public function test_no_se_puede_solicitar_dos_veces_para_la_misma_empresa(): void

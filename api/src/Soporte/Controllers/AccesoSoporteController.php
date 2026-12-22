@@ -22,7 +22,7 @@ class AccesoSoporteController extends Controller
             abort(403, 'No tienes permiso para realizar esta acción.');
         }
 
-        $consulta = AccesoSoporte::query()->with(['empresa:id,nombre', 'superadmin:id,usuario']);
+        $consulta = AccesoSoporte::query()->with(['empresa:id,nombre_empresa', 'superadmin:id,usuario']);
 
         if ($usuario->es_superadmin) {
             $consulta->where('superadmin_id', $usuario->id);

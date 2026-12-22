@@ -3,6 +3,7 @@
 namespace App\Usuarios\Repositories;
 
 use App\Core\Base\BaseRepository;
+use App\Core\Scopes\EmpresaScope;
 use App\Usuarios\Constants\UsuarioConstants;
 use App\Usuarios\Models\Usuario;
 use Illuminate\Database\Eloquent\Builder;
@@ -97,6 +98,22 @@ class UsuarioRepository extends BaseRepository
             ->all();
 
         $usuario->permisosExtra()->sync($mapa);
+    }
+
+    /**
+     * Sin EmpresaScope a propósito: lo llama el superadmin al solicitar acceso de soporte, y el scope
+     * le filtraría a `empresa_id IS NULL`. El alcance lo fija el `$empresaId` explícito.
+     */
+    public function administradoresDeEmpresa(int $empresaId): Collection
+    {
+        return Usuario::query()
+            ->withoutGlobalScope(EmpresaScope::class)
+            ->where('empresa_id', $empresaId)
+            ->whereHas('rol', fn (Builder $consulta) => $consulta
+                ->withoutGlobalScope(EmpresaScope::class)
+                ->where('roles.empresa_id', $empresaId)
+                ->where('nombre', UsuarioConstants::ROL_ADMIN))
+            ->get();
     }
 
     public function contarAdminsActivos(): int
