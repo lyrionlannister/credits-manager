@@ -1,13 +1,17 @@
 import type { FC } from 'react';
 
+import { centsFromMoneyText } from '../../shared/utils/cents-from-money-text';
 import { formatDateEs } from '../../shared/utils/format-date-es';
 import { formatMoney } from '../../shared/utils/format-money';
+import { moneyTextFromCents } from '../../shared/utils/money-text-from-cents';
+import { AccountStatementTotalRow } from './account-statement-total-row';
 import type { AccountStatementInstallmentsTableProps } from '../props/account-statement-installments-table-props';
 
 export const AccountStatementInstallmentsTable: FC<AccountStatementInstallmentsTableProps> = ({
     cuotas,
     saldoCapitalTeoricoPorCuota,
-    saldo,
+    saldoAlDia,
+    saldoCapitalPendiente,
 }) => (
     <>
         <h3 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">Plan de cuotas</h3>
@@ -38,16 +42,36 @@ export const AccountStatementInstallmentsTable: FC<AccountStatementInstallmentsT
                             <td className="py-2 pr-4 whitespace-nowrap capitalize">{cuota.estado}</td>
                         </tr>
                     ))}
-                    <tr className="border-t-2 border-gray-800 font-semibold text-gray-800 dark:border-white/90 dark:text-white/90">
-                        <td className="py-2 pr-4" colSpan={6}>
-                            Saldo pendiente a la fecha
-                        </td>
-                        <td className="py-2 pr-4" colSpan={2}>
-                            {formatMoney(saldo)}
-                        </td>
-                    </tr>
                 </tbody>
             </table>
         </div>
+
+        <dl className="mt-4 ml-auto w-full divide-y divide-gray-100 rounded-lg border border-gray-200 text-sm sm:max-w-md dark:divide-gray-800 dark:border-gray-800">
+            {saldoAlDia === null ? (
+                <AccountStatementTotalRow label="Saldo de capital a la fecha" value={saldoCapitalPendiente} />
+            ) : (
+                <>
+                    <AccountStatementTotalRow label="Saldo de capital a la fecha" value={saldoAlDia.capital_pendiente} />
+                    <AccountStatementTotalRow
+                        label="Intereses causados no pagados"
+                        value={moneyTextFromCents(centsFromMoneyText(saldoAlDia.interes_cuotas_vencidas) + centsFromMoneyText(saldoAlDia.interes_periodo))}
+                    />
+                    {centsFromMoneyText(saldoAlDia.otros_gastos) !== 0n && (
+                        <AccountStatementTotalRow label="Otros gastos causados no pagados" value={saldoAlDia.otros_gastos} />
+                    )}
+                    <AccountStatementTotalRow label="Valor para pago total hoy" value={saldoAlDia.total_pago_hoy} highlighted />
+                </>
+            )}
+        </dl>
+
+        {/* El valor vencido ya está dentro del capital y los intereses: va aparte para que las líneas de arriba sumen el total. */}
+        {saldoAlDia !== null && saldoAlDia.cuotas_vencidas > 0 && (
+            <p className="mt-2 ml-auto w-full text-xs text-gray-500 sm:max-w-md dark:text-gray-400">
+                Valor vencido: <span className="font-medium text-gray-700 dark:text-gray-300">{formatMoney(saldoAlDia.valor_vencido)}</span> (
+                {pluralize(saldoAlDia.cuotas_vencidas, 'cuota', 'cuotas')}, {pluralize(saldoAlDia.dias_mora, 'día', 'días')}), incluido en el valor para pago total.
+            </p>
+        )}
     </>
 );
+
+const pluralize = (cantidad: number, singular: string, plural: string): string => `${cantidad} ${cantidad === 1 ? singular : plural}`;

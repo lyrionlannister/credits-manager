@@ -40,7 +40,7 @@ export const AccountStatementPage: FC = () => {
         return <PageSkeleton />;
     }
 
-    const { credito, saldo, refinanciacion, pagos, resumen_cuotas: resumenCuotas } = estadoCuenta;
+    const { credito, saldo_al_dia: saldoAlDia, cuota_fija: cuotaFija, refinanciacion, pagos, resumen_cuotas: resumenCuotas } = estadoCuenta;
     const cuotas = credito.cuotas ?? [];
     const cuotasPagadas = cuotas.filter((c) => c.estado === 'pagada').length;
     // Un pago reversado sigue listado para trazabilidad, pero no suma al total pagado.
@@ -96,7 +96,7 @@ export const AccountStatementPage: FC = () => {
             )}
 
             <div className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8 dark:border-gray-800 dark:bg-white/3 print:border-0 print:p-0">
-                <AccountStatementHeader company={company} credito={credito} cuotasPagadas={cuotasPagadas} fechaCorte={estadoCuenta.fecha_corte} />
+                <AccountStatementHeader company={company} credito={credito} cuotaFija={cuotaFija} cuotasPagadas={cuotasPagadas} fechaCorte={estadoCuenta.fecha_corte} />
 
                 {refinanciacion && (
                     <RefinancingNotice vinculo={refinanciacion} valorPrestamo={credito.valor_prestamo} linkSuffix="/estado-cuenta" className="mb-6" />
@@ -107,7 +107,8 @@ export const AccountStatementPage: FC = () => {
                 <AccountStatementInstallmentsTable
                     cuotas={cuotas}
                     saldoCapitalTeoricoPorCuota={resumenCuotas.saldo_capital_teorico_por_cuota}
-                    saldo={saldo}
+                    saldoAlDia={saldoAlDia}
+                    saldoCapitalPendiente={resumenCuotas.saldo_capital_pendiente}
                 />
 
                 <div className="mt-8 border-t border-gray-100 pt-4 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">
