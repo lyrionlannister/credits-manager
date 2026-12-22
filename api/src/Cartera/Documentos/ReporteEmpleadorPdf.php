@@ -119,6 +119,11 @@ final class ReporteEmpleadorPdf implements DocumentoPdf
         return [];
     }
 
+    public function anchoEtiquetaTotales(): int
+    {
+        return 50;
+    }
+
     public function secciones(): array
     {
         return [];

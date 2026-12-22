@@ -6,7 +6,7 @@ import { formatMoney } from '../../shared/utils/format-money';
 import { useTheme } from '@ui/theme/hooks/use-theme';
 import type { AccountStatementHeaderProps } from '../props/account-statement-header-props';
 
-export const AccountStatementHeader: FC<AccountStatementHeaderProps> = ({ company, credito, cuotasPagadas, fechaCorte }) => {
+export const AccountStatementHeader: FC<AccountStatementHeaderProps> = ({ company, credito, cuotaFija, cuotasPagadas, fechaCorte }) => {
     const { theme } = useTheme();
     const logoPath = (theme === 'dark' ? company?.logoDarkPath : null) ?? company?.logoPath;
 
@@ -41,7 +41,7 @@ export const AccountStatementHeader: FC<AccountStatementHeaderProps> = ({ compan
                 </div>
                 <div className="rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-gray-800 dark:bg-white/3">
                     <p className="text-[10px] font-bold tracking-wide text-gray-500 uppercase dark:text-gray-400">Cuota fija</p>
-                    <p className="mt-1 font-semibold text-gray-800 dark:text-white/90">{formatMoney(credito.valor_cuota_total)}</p>
+                    <p className="mt-1 font-semibold text-gray-800 dark:text-white/90">{formatMoney(cuotaFija)}</p>
                 </div>
                 <div className="rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-gray-800 dark:bg-white/3">
                     <p className="text-[10px] font-bold tracking-wide text-gray-500 uppercase dark:text-gray-400">Periodicidad</p>

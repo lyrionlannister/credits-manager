@@ -102,6 +102,11 @@ final class DocumentoPdfDePrueba implements DocumentoPdf
         ];
     }
 
+    public function anchoEtiquetaTotales(): int
+    {
+        return 50;
+    }
+
     public function secciones(): array
     {
         return [

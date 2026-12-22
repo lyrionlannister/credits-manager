@@ -117,6 +117,11 @@ final class SimulacionCreditoPdf implements DocumentoPdf
         ];
     }
 
+    public function anchoEtiquetaTotales(): int
+    {
+        return 50;
+    }
+
     public function secciones(): array
     {
         $tipoPago = TipoPago::from($this->datos['tipo_pago']);

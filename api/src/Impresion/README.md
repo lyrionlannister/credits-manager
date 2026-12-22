@@ -14,7 +14,7 @@ Solo implementa `Contracts/DocumentoPdf` y entrega datos, nunca HTML:
 - `destinatario()` (`DestinatarioDocumento`; `etiquetaDocumento` es "NIT" salvo que el documento use otra, p. ej. "CC") y `fechas()` (`FechaDocumento`).
 - `tituloTabla()` (nulo si no lleva), `columnas()` (`ColumnaDocumento`: clave, encabezado, tipo y ancho en %) y `filas()`. **Los encabezados de la tabla son libres**: ítem, cantidad, descripción y valor cambian según el documento.
 - `tablasAdicionales()`: tablas bajo la principal (`TablaDocumento`: título —vacío si no lleva—, columnas, filas, fila de total opcional, mensaje si no hay filas y `conEncabezado`, falso para una fila de totales que continúa a la principal con las mismas columnas). Ejemplos: el estado de cuenta trae el plan de cuotas como tabla principal y el detalle de pagos como adicional; el reporte por empleador pone los totales por mes como tabla adicional sin encabezado.
-- `totales()` (`TotalDocumento`, con `Dinero`), `secciones()` (valor en letras, forma de pago, observaciones…) y `pie()`.
+- `totales()` (`TotalDocumento`, con `Dinero`; `destacado` lo imprime en negrita con borde superior), `anchoEtiquetaTotales()` (porcentaje de la caja de totales para las etiquetas: 50 en todos, 60 en el estado de cuenta por sus etiquetas largas), `secciones()` (valor en letras, forma de pago, observaciones…) y `pie()`.
 
 `NumeroALetras::pesos(Dinero)` escribe el valor en letras ("Un millón doscientos veintidós mil trescientos ochenta pesos m/cte").
 
