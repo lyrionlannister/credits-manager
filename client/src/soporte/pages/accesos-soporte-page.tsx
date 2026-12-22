@@ -141,7 +141,7 @@ export const AccesosSoportePage: FC = () => {
 
             <DataTable
                 columns={[
-                    { key: 'empresa', label: 'Empresa', render: (acceso) => acceso.empresa?.nombre ?? `Empresa #${acceso.empresa_id}` },
+                    { key: 'empresa', label: 'Empresa', render: (acceso) => acceso.empresa?.nombre_empresa ?? `Empresa #${acceso.empresa_id}` },
                     { key: 'superadmin', label: 'Solicitado por', render: (acceso) => acceso.superadmin?.usuario ?? `#${acceso.superadmin_id}` },
                     { key: 'motivo', label: 'Motivo', render: (acceso) => acceso.motivo },
                     { key: 'estado', label: 'Estado', render: (acceso) => ESTADO_ETIQUETA[acceso.estado] },

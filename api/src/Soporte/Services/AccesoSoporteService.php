@@ -11,7 +11,7 @@ use App\Notificaciones\Services\NotificacionService;
 use App\Soporte\Enums\EstadoAccesoSoporte;
 use App\Soporte\Models\AccesoSoporte;
 use App\Usuarios\Models\Usuario;
-use Illuminate\Support\Collection;
+use App\Usuarios\Repositories\UsuarioRepository;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
@@ -32,6 +32,7 @@ class AccesoSoporteService
     public function __construct(
         protected EmisorAuditoria $auditoria,
         protected NotificacionService $notificaciones,
+        protected UsuarioRepository $usuarios,
     ) {}
 
     /** El acceso activo de un superadmin, si lo tiene y no venció; al vencer se marca expirado. Siempre consulta la BD: un caché en memoria de proceso sobrevive entre peticiones distintas en el mismo worker de PHP-FPM y dejaría ver un acceso ya revocado por otro worker. */
@@ -88,7 +89,7 @@ class AccesoSoporteService
             $this->auditoria->registrar(
                 AccionAuditoria::Crear,
                 AuditoriaConstants::MODULO_SOPORTE,
-                "Solicitud de acceso de soporte a la empresa {$empresa->nombre}",
+                "Solicitud de acceso de soporte a la empresa {$empresa->nombre_empresa}",
                 'acceso_soporte',
                 (int) $acceso->id,
                 nuevos: ['empresa_id' => $empresa->id, 'motivo' => $motivo, 'duracion_minutos' => $duracionMinutos],
@@ -99,13 +100,13 @@ class AccesoSoporteService
             return $acceso;
         });
 
-        foreach ($this->administradoresDe((int) $empresa->id) as $admin) {
+        foreach ($this->usuarios->administradoresDeEmpresa((int) $empresa->id) as $admin) {
             $this->notificaciones->notificar(
                 (int) $admin->id,
                 (int) $empresa->id,
                 TipoNotificacion::AccesoSoporteSolicitado,
                 'Solicitud de acceso de soporte',
-                "El superadministrador {$superadmin->usuario} solicita acceso de solo lectura a {$empresa->nombre} por {$duracionMinutos} minutos. Motivo: {$motivo}",
+                "El superadministrador {$superadmin->usuario} solicita acceso de solo lectura a {$empresa->nombre_empresa} por {$duracionMinutos} minutos. Motivo: {$motivo}",
                 ['acceso_soporte_id' => $acceso->id],
             );
         }
@@ -286,14 +287,5 @@ class AccesoSoporteService
         if (! $esAdmin) {
             throw new AccessDeniedHttpException('Solo un administrador de esa empresa puede decidir sobre este acceso.');
         }
-    }
-
-    /** @return Collection<int, Usuario> */
-    private function administradoresDe(int $empresaId)
-    {
-        return Usuario::query()
-            ->where('empresa_id', $empresaId)
-            ->whereHas('rol', fn ($consulta) => $consulta->where('nombre', 'admin'))
-            ->get();
     }
 }
