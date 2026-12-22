@@ -179,7 +179,7 @@ final class EstadoCuentaPdf implements DocumentoPdf
     {
         $totales = [
             new TotalDocumento('Monto prestado', $this->credito->valor_prestamo),
-            new TotalDocumento('Cuota fija', $this->cuotaFija),
+            new TotalDocumento('Valor de la cuota', $this->cuotaFija),
             new TotalDocumento('Total pagado', $this->totalPagado()),
         ];
 

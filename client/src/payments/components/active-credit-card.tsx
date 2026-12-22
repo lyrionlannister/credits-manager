@@ -39,7 +39,7 @@ export const ActiveCreditCard: FC<ActiveCreditCardProps> = ({ credito }) => {
                 </div>
                 <div>
                     <p className="text-xs text-gray-500 dark:text-gray-400">Valor cuota</p>
-                    <p className="mt-0.5 text-sm font-medium text-gray-800 dark:text-white/90">{formatMoney(credito.valor_cuota_total)}</p>
+                    <p className="mt-0.5 text-sm font-medium text-gray-800 dark:text-white/90">{formatMoney(credito.cuota_vigente)}</p>
                 </div>
                 <div>
                     <p className="text-xs text-gray-500 dark:text-gray-400">Valor total a pagar</p>

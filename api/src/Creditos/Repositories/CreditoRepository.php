@@ -7,6 +7,7 @@ use App\Creditos\Enums\EstadoCredito;
 use App\Creditos\Enums\EstadoCuota;
 use App\Creditos\Enums\TipoPago;
 use App\Creditos\Models\Credito;
+use App\Creditos\Models\Cuota;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -57,8 +58,9 @@ class CreditoRepository extends BaseRepository
 
     public function paginar(?string $busqueda, int $porPagina, int $pagina, ?int $clienteId = null, ?EstadoCredito $estado = null): LengthAwarePaginator
     {
-        $consulta = $this->consulta()
-            ->with('cliente.tercero')
+        // `tercero.cliente` precargado: el atributo `tipo` de `Tercero` (en `$appends`) lo leería una vez por fila.
+        $consulta = $this->conCuotaVigente($this->consulta())
+            ->with('cliente.tercero.cliente')
             ->withCount(['cuotas as cuotas_vencidas' => fn ($q) => $q->where('estado', EstadoCuota::Vencida)])
             ->withCount('pagos')
             ->orderByDesc('creado_en')
@@ -98,7 +100,7 @@ class CreditoRepository extends BaseRepository
 
     public function consultaParaExportar(int $empresaId, ?int $asesorId, ?string $busqueda, ?EstadoCredito $estado): Builder
     {
-        $consulta = $this->restringirAAsesor($this->consultaDeEmpresa($empresaId), $empresaId, $asesorId)
+        $consulta = $this->conCuotaVigente($this->restringirAAsesor($this->consultaDeEmpresa($empresaId), $empresaId, $asesorId))
             ->with('cliente.tercero')
             ->orderByDesc('creado_en')
             ->orderByDesc('id');
@@ -114,6 +116,33 @@ class CreditoRepository extends BaseRepository
     public function contarParaExportar(int $empresaId, ?int $asesorId, ?string $busqueda, ?EstadoCredito $estado): int
     {
         return $this->consultaParaExportar($empresaId, $asesorId, $busqueda, $estado)->reorder()->count();
+    }
+
+    /**
+     * Agrega `cuota_vigente` (centavos) como subconsulta correlacionada, para listados que no cargan las cuotas: misma
+     * regla que `CuotaVigenteCalculator`. Las cuotas cuelgan del crédito por `credito_id`, así que heredan su empresa.
+     */
+    private function conCuotaVigente(Builder $consulta): Builder
+    {
+        $valor = 'cuotas.valor + cuotas.valor_otros_gastos';
+        $vigente = Cuota::query()
+            ->selectRaw($valor)
+            ->whereColumn('cuotas.credito_id', 'creditos.id')
+            ->whereIn('cuotas.estado', [EstadoCuota::Pendiente->value, EstadoCuota::Vencida->value])
+            ->orderBy('cuotas.numero_cuota')
+            ->limit(1);
+        $ultima = Cuota::query()
+            ->selectRaw($valor)
+            ->whereColumn('cuotas.credito_id', 'creditos.id')
+            ->orderByDesc('cuotas.numero_cuota')
+            ->limit(1);
+
+        return $consulta
+            ->select('creditos.*')
+            ->selectRaw(
+                "COALESCE(({$vigente->toSql()}), ({$ultima->toSql()})) AS cuota_vigente",
+                [...$vigente->getBindings(), ...$ultima->getBindings()],
+            );
     }
 
     private function consultaDeEmpresa(int $empresaId): Builder
@@ -152,7 +181,7 @@ class CreditoRepository extends BaseRepository
 
     public function obtenerConRelaciones(Credito $credito): Credito
     {
-        return $credito->load(['cliente.tercero', 'cuotas', 'credito_origen.cliente.tercero', 'refinanciado_por']);
+        return $credito->load(['cliente.tercero', 'cuotas', 'credito_origen.cliente.tercero', 'refinanciado_por'])->append('cuota_vigente');
     }
 
     public function marcarComoPagado(Credito $credito): void

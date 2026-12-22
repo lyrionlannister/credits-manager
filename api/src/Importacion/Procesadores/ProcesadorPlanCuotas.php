@@ -102,19 +102,31 @@ final class ProcesadorPlanCuotas implements ProcesadorFila
             && $cuota->valor_interes->igualA($interes);
     }
 
-    /** Sin pagos, el saldo de capital es el préstamo menos el capital acumulado del plan; el total del crédito sale de las cuotas. */
+    /**
+     * Sin pagos, el saldo de capital es el préstamo menos el capital acumulado del plan; el total del crédito sale de las
+     * cuotas, y la cuota de la cabecera es la que más se repite en el plan importado (en empate, la de menor número), sin
+     * otros gastos porque `valor_cuota_total` los suma aparte.
+     */
     private function recalcularSaldos(int $creditoId): void
     {
         $credito = $this->creditos->buscarPorIdOFallar($creditoId);
         $saldo = $credito->valor_prestamo;
         $totalPlan = Dinero::cero();
+        $repeticiones = [];
 
         foreach ($this->cuotas->todasOrdenadasParaActualizar($creditoId) as $cuota) {
             $saldo = $saldo->restar($cuota->valor_capital);
             $totalPlan = $totalPlan->sumar($cuota->valor);
+            $repeticiones[$cuota->valor->centavos()] = ($repeticiones[$cuota->valor->centavos()] ?? 0) + 1;
             $this->cuotas->actualizar($cuota, ['saldo_capital' => $saldo->noNegativo()]);
         }
 
-        $this->creditos->actualizar($credito, ['valor_total' => $totalPlan]);
+        $cambios = ['valor_total' => $totalPlan];
+        if ($repeticiones !== []) {
+            // Las claves entran en orden de número de cuota: `array_search` devuelve la primera con la mayor cuenta (desempate).
+            $cambios['valor_cuota'] = Dinero::desdeCentavos(array_search(max($repeticiones), $repeticiones, true));
+        }
+
+        $this->creditos->actualizar($credito, $cambios);
     }
 }
