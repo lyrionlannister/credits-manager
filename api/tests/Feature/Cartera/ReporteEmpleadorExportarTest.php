@@ -224,6 +224,42 @@ class ReporteEmpleadorExportarTest extends TestCase
         $this->assertEquals(900, $respuesta->json('totales_por_mes.2030-02'));
     }
 
+    /** Crédito #67 de producción: cabecera migrada con 560.652,80 y plan de 36 cuotas de 560.495,00 (4 pagadas). */
+    public function test_la_columna_de_cuota_usa_la_cuota_vigente_del_plan_y_no_la_cabecera(): void
+    {
+        $this->actingAsAdmin();
+        $empleador = $this->crearEmpleador(['nombre' => 'Empleador del 67']);
+        $credito = $this->crearCredito($this->crearCliente(['nombre' => 'Norberto Valencia Mejia', 'empleador_id' => $empleador->id]), [
+            'plazo' => 36,
+            'valor_cuota' => '560652.80',
+        ]);
+        for ($numero = 1; $numero <= 36; $numero++) {
+            $pagada = $numero <= 4;
+            $this->crearCuota($credito, [
+                'numero_cuota' => $numero,
+                'fecha_vencimiento' => now()->startOfMonth()->addMonthsNoOverflow($numero - 5)->toDateString(),
+                'valor' => '560495.00',
+                'valor_pagado' => $pagada ? '560495.00' : '0',
+                'estado' => $pagada ? EstadoCuota::Pagada : EstadoCuota::Pendiente,
+            ]);
+        }
+
+        $this->getJson('/api/v1/cartera/reporte-empleador?empleador_id='.$empleador->id)->assertOk()
+            ->assertJsonPath('filas.0.valor_cuota', '560495.00');
+
+        Queue::fake();
+        $id = $this->postJson(self::EXPORTAR, ['empleador_id' => $empleador->id, 'formato' => 'xlsx'])->assertStatus(202)->json('exportacion.id');
+        $this->ejecutarJobEncolado();
+
+        $filas = $this->leerDatosXlsx(Exportacion::query()->findOrFail($id));
+        $this->assertSame('Cuota', $filas[0][1]);
+        $this->assertEquals(560495, $filas[1][1]);
+
+        $texto = $this->textoDe($this->get(self::PDF.'?empleador_id='.$empleador->id)->assertOk()->getContent());
+        $this->assertStringContainsString('560,495.00', $texto);
+        $this->assertStringNotContainsString('560,652.80', $texto);
+    }
+
     public function test_un_empleador_sin_cuotas_genera_el_pdf_sin_totales(): void
     {
         $this->actingAsAdmin();

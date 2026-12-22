@@ -12,6 +12,7 @@ use App\Creditos\Enums\EstadoCredito;
 use App\Creditos\Enums\TipoCredito;
 use App\Creditos\Enums\TipoPago;
 use App\Creditos\Services\AmortizacionCalculator;
+use App\Creditos\Services\CuotaVigenteCalculator;
 use App\Creditos\Services\OtrosGastosCalculator;
 use App\Pagos\Models\Pago;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -89,6 +90,22 @@ class Credito extends BaseModel
     protected function valorCuotaTotal(): Attribute
     {
         return Attribute::make(get: fn () => $this->valor_cuota->sumar(OtrosGastosCalculator::valorPorCuota($this->valor_prestamo, (float) $this->gastos_administracion_pct, $this->tipo_pago)));
+    }
+
+    /**
+     * Fuera de `$appends` a propósito: necesita las cuotas, así que solo se expone donde ya vienen cargadas o donde
+     * la consulta trae la subconsulta `cuota_vigente` (`CreditoRepository::conCuotaVigente()`), para no caer en N+1.
+     * Sin plan (solicitado/aprobado) queda la cuota de la cabecera.
+     */
+    protected function cuotaVigente(): Attribute
+    {
+        return Attribute::make(get: function (mixed $centavos): Dinero {
+            if (array_key_exists('cuota_vigente', $this->attributes)) {
+                return $centavos === null ? $this->valor_cuota_total : Dinero::desdeCentavos((int) $centavos);
+            }
+
+            return CuotaVigenteCalculator::desdeCuotas($this->cuotas) ?? $this->valor_cuota_total;
+        });
     }
 
     /** Total a pagar del plan más los otros gastos de todas sus cuotas (cada cuota lleva el mismo valor). */

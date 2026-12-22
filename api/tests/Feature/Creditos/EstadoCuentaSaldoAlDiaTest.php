@@ -210,13 +210,13 @@ class EstadoCuentaSaldoAlDiaTest extends TestCase
             "Valor vencido: 560,495.00 (1 cuota, 6 d\xEDas), incluido en el valor para pago total",
             'Intereses causados no pagados', '611,046.81',
             'Valor para pago total hoy', '7,174,873.25',
-            'Cuota fija', '560,495.00',
+            'Valor de la cuota', '560,495.00',
             '22/12/2026',
         ] as $esperado) {
             $this->assertStringContainsString($esperado, $texto, "No aparece «{$esperado}» en el PDF.");
         }
 
-        foreach (['Saldo pendiente', '17,935,840', '17.935.840', '560,652.80'] as $ausente) {
+        foreach (['Saldo pendiente', '17,935,840', '17.935.840', '560,652.80', 'Cuota fija'] as $ausente) {
             $this->assertStringNotContainsString($ausente, $texto, "No debería aparecer «{$ausente}» en el PDF.");
         }
     }

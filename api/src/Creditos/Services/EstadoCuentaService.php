@@ -103,10 +103,10 @@ class EstadoCuentaService
         ];
     }
 
-    /** La cuota real del plan: `creditos.valor_cuota` no coincide con el plan en los créditos migrados. */
+    /** La cuota vigente del plan, no la #1: en un plan reprogramado la primera cuota no es la que se cobra hoy. */
     private function cuotaFija(Credito $credito): Dinero
     {
-        return $credito->cuotas->first()?->valor_total_cuota ?? $credito->valor_cuota_total;
+        return $credito->cuota_vigente;
     }
 
     public function generarPdf(Credito $credito): PdfGenerado

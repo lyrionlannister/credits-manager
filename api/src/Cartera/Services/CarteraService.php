@@ -9,6 +9,7 @@ use App\Creditos\Enums\EstadoCuota;
 use App\Creditos\Repositories\CreditoRepository;
 use App\Creditos\Repositories\CuotaRepository;
 use App\Creditos\Services\CuotaService;
+use App\Creditos\Services\CuotaVigenteCalculator;
 use App\Empleadores\Repositories\EmpleadorRepository;
 use App\Exportacion\Enums\FormatoExportacion;
 use App\Exportacion\Models\Exportacion;
@@ -180,7 +181,11 @@ class CarteraService
         $creditosContados = [];
 
         if ($empleadorSeleccionado) {
-            foreach ($this->cuotas->porEmpleador($empleadorSeleccionado) as $cuota) {
+            $cuotas = $this->cuotas->porEmpleador($empleadorSeleccionado);
+            // La consulta ya trae el plan completo de cada crédito: la cuota vigente sale de ahí, sin consultas extra.
+            $cuotasPorCredito = $cuotas->groupBy('credito_id');
+
+            foreach ($cuotas as $cuota) {
                 $periodo = $cuota->fecha_vencimiento->format('Y-m');
 
                 if (! in_array($periodo, $meses, true)) {
@@ -197,7 +202,9 @@ class CarteraService
 
                 if (! isset($creditosContados[$cuota->credito_id])) {
                     $creditosContados[$cuota->credito_id] = true;
-                    $filas[$clienteId]['valor_cuota'] = $filas[$clienteId]['valor_cuota']->sumar($cuota->credito->valor_cuota_total);
+                    $filas[$clienteId]['valor_cuota'] = $filas[$clienteId]['valor_cuota']->sumar(
+                        CuotaVigenteCalculator::desdeCuotas($cuotasPorCredito[$cuota->credito_id]) ?? $cuota->credito->valor_cuota_total,
+                    );
                 }
 
                 // Quincenal (o varios créditos) deja varias cuotas en el mismo mes: la relación de descuento es mensual, así que se suman.
