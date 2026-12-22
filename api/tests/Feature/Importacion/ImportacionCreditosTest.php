@@ -14,6 +14,7 @@ use App\Creditos\Models\Credito;
 use App\Creditos\Models\Cuota;
 use App\Creditos\Services\AmortizacionCalculator;
 use App\Importacion\Enums\EstadoImportacion;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\ActsAsAdmin;
@@ -341,6 +342,48 @@ class ImportacionCreditosTest extends TestCase
         $this->assertSame(60000000, $cuota->valor->centavos());
         $this->assertSame('2023-11-14', $cuota->fecha_vencimiento->format('Y-m-d'));
         $this->assertSame(155000000, $cuota->saldo_capital->centavos());
+    }
+
+    /** Crédito #67 de producción: la cuota calculada (560.652,80) no es la del plan del Excel, redondeado a pesos (560.495,00). */
+    public function test_el_plan_importado_alinea_la_cuota_de_la_cabecera_con_la_cuota_del_plan(): void
+    {
+        $this->actingAsAdmin();
+        $this->clienteCon();
+        $this->importarCompleto('creditos', self::ENCABEZADO_CREDITOS."CR-67;1001;16/07/2026;6734723;7,76;36;mensual;;0;No;;;;\n");
+        $credito = Credito::query()->where('codigo', 'CR-67')->firstOrFail();
+        $this->assertSame(56065280, $credito->valor_cuota->centavos(), 'Precondición: la cabecera calculada es 560.652,80.');
+
+        $csv = "Código de crédito;Número de cuota;Fecha de vencimiento;Valor capital;Valor interés;Valor total cuota\n";
+        $cuota = Dinero::desdePesos('560495');
+        $saldo = $credito->valor_prestamo;
+        for ($numero = 1; $numero <= 36; $numero++) {
+            $interes = Dinero::desdePesos((string) round($saldo->multiplicarPorTasa(0.0776)->centavos() / 100));
+            $capital = $cuota->restar($interes);
+            $saldo = $saldo->restar($capital);
+            $fecha = Carbon::parse('2026-07-16')->addMonthsNoOverflow($numero)->format('d/m/Y');
+            $csv .= "CR-67;{$numero};{$fecha};{$capital->aDecimalString()};{$interes->aDecimalString()};560495\n";
+        }
+        $id = $this->importarCompleto('plan_cuotas', $csv);
+
+        $this->assertSame(36, $this->importacion($id)->filas_aceptadas, implode(' ', $this->motivosDeRechazo($id)));
+        $this->assertDatabaseHas('creditos', ['id' => $credito->id, 'valor_cuota' => 56049500, 'valor_total' => 56049500 * 36]);
+    }
+
+    public function test_con_un_empate_en_el_plan_la_cuota_de_la_cabecera_es_la_de_menor_numero(): void
+    {
+        $this->actingAsAdmin();
+        $this->clienteCon();
+        $this->importarCompleto('creditos', $this->creditoCSV());
+
+        $csv = "Código de crédito;Número de cuota;Fecha de vencimiento;Valor capital;Valor interés;Valor total cuota\n"
+            ."CR-1;1;14/11/2023;500000;50000;550000\n"
+            ."CR-1;2;14/12/2023;550000;50000;600000\n"
+            ."CR-1;3;14/01/2024;550000;50000;600000\n"
+            ."CR-1;4;14/02/2024;500000;50000;550000\n";
+        $id = $this->importarCompleto('plan_cuotas', $csv);
+
+        $this->assertSame(4, $this->importacion($id)->filas_aceptadas, implode(' ', $this->motivosDeRechazo($id)));
+        $this->assertDatabaseHas('creditos', ['codigo' => 'CR-1', 'valor_cuota' => 55000000]);
     }
 
     public function test_el_plan_rechaza_filas_de_un_credito_no_importado_y_cuotas_que_no_suman(): void
