@@ -3,7 +3,7 @@ export type ApiAccesoSoporte = {
     id: number;
     superadmin_id: number;
     empresa_id: number;
-    empresa: { id: number; nombre: string } | null;
+    empresa: { id: number; nombre_empresa: string } | null;
     superadmin: { id: number; usuario: string } | null;
     motivo: string;
     estado: 'solicitado' | 'aprobado' | 'activo' | 'expirado' | 'revocado' | 'rechazado';
