@@ -38,10 +38,10 @@ class EstadoCuentaPdfTest extends TestCase
         return $credito;
     }
 
-    /** Descomprime los flujos del PDF para poder buscar el texto dibujado. */
+    /** Descomprime los flujos del PDF para poder buscar el texto dibujado; los paréntesis llegan escapados en el flujo. */
     private function textoDe(string $pdf): string
     {
-        return $this->flujosDescomprimidos($pdf);
+        return str_replace(['\\(', '\\)'], ['(', ')'], $this->flujosDescomprimidos($pdf));
     }
 
     public function test_sin_autenticar_no_descarga_el_pdf(): void
@@ -91,9 +91,11 @@ class EstadoCuentaPdfTest extends TestCase
 
         $texto = $this->textoDe($pdf);
 
-        foreach (['Estado de cuenta', 'Maria Fernanda Lopez', 'CC', 'Plan de cuotas', 'Detalle de pagos', 'Abono de febrero', 'Total pagado', 'Saldo pendiente', 'Cuotas pagadas / pactadas: 1 / 3', '01/03/2026'] as $esperado) {
+        foreach (['Estado de cuenta', 'Maria Fernanda Lopez', 'CC', 'Plan de cuotas', 'Detalle de pagos', 'Cuota(s)', 'Abono de febrero', 'Total pagado', 'Saldo de capital a la fecha', 'Valor para pago total hoy', 'Cuotas pagadas / pactadas: 1 / 3', '01/03/2026'] as $esperado) {
             $this->assertTrue(str_contains($texto, $esperado), "No aparece «{$esperado}» en el PDF.");
         }
+
+        $this->assertStringNotContainsString('Saldo pendiente', $texto);
     }
 
     public function test_un_credito_sin_pagos_lo_dice_en_la_tabla(): void

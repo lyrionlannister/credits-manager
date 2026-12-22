@@ -135,14 +135,19 @@ class ExportarEstadoCuentaTest extends TestCase
 
         $datos = $this->leerDatos(Exportacion::find($respuesta->json('exportacion.id')));
 
-        $this->assertCount(4, $datos, 'encabezado, dos cuotas y el total');
+        $this->assertCount(6, $datos, 'encabezado, dos cuotas, el total del plan y las dos filas del saldo al día');
         $this->assertEquals(1, $datos[1][0]);
         $this->assertEquals(2, $datos[2][0]);
         // La columna 2 es la fecha real de pago, después del vencimiento.
         $this->assertSame('Fecha de pago', $datos[0][2]);
-        $this->assertSame('Total', $datos[3][8]);
+        $this->assertSame('Total del plan', $datos[3][8]);
         $this->assertEquals(600, $datos[3][5]);
         $this->assertEquals(300, $datos[3][6]);
+        // Sin interés (tasa 0) lo que se debe hoy es el capital que falta: 900 prestados menos 300 pagados.
+        $this->assertSame('Saldo de capital a la fecha', $datos[4][8]);
+        $this->assertEquals(600, $datos[4][5]);
+        $this->assertSame('Valor para pago total hoy', $datos[5][8]);
+        $this->assertEquals(600, $datos[5][5]);
     }
 
     public function test_la_fuente_no_lee_un_credito_de_otra_empresa_aunque_no_haya_sesion(): void

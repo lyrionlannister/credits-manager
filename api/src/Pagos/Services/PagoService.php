@@ -92,9 +92,15 @@ class PagoService
         return $fechas;
     }
 
-    public function listarPorCredito(int $creditoId, string $direccion = 'desc'): Collection
+    public function listarPorCredito(int $creditoId, string $direccion = 'desc', bool $conCuotas = false): Collection
     {
-        return $this->pagos->porCredito($creditoId, $direccion);
+        return $this->pagos->porCredito($creditoId, $direccion, $conCuotas);
+    }
+
+    /** Fecha más temprana a la que `calcularLiquidacion` acepta cotizar: el último pago vigente o, sin pagos, el desembolso. */
+    public function fechaMinimaLiquidacion(Credito $credito): string
+    {
+        return ($this->pagos->ultimoPago($credito->id)?->fecha_pago ?? $credito->fecha_desembolso)->toDateString();
     }
 
     public function listar(?string $busqueda, ?string $mes, int $porPagina, int $pagina): LengthAwarePaginator

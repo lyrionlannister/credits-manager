@@ -59,6 +59,9 @@ interface DocumentoPdf
     /** @return list<TotalDocumento> */
     public function totales(): array;
 
+    /** Porcentaje del ancho de la caja de totales que ocupan las etiquetas; 50 salvo etiquetas largas (estado de cuenta). */
+    public function anchoEtiquetaTotales(): int;
+
     /** @return list<SeccionDocumento> */
     public function secciones(): array;
 

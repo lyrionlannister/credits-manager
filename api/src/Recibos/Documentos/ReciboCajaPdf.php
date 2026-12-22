@@ -122,6 +122,11 @@ final class ReciboCajaPdf implements DocumentoPdf
         return $this->recibo->estado === EstadoRecibo::Anulado;
     }
 
+    public function anchoEtiquetaTotales(): int
+    {
+        return 50;
+    }
+
     public function secciones(): array
     {
         $secciones = [

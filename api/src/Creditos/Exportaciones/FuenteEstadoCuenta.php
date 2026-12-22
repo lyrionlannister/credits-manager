@@ -5,6 +5,8 @@ namespace App\Creditos\Exportaciones;
 use App\Core\Dinero\Dinero;
 use App\Creditos\Repositories\CreditoRepository;
 use App\Creditos\Repositories\CuotaRepository;
+use App\Creditos\Services\CuotaService;
+use App\Creditos\Services\EstadoCuentaService;
 use App\Exportacion\Contracts\FuenteExportable;
 use App\Exportacion\Data\ColumnaExportable;
 use App\Exportacion\Enums\TipoColumna;
@@ -61,7 +63,7 @@ final class FuenteEstadoCuenta implements FuenteExportable
 
     public function filas(): iterable
     {
-        app(CreditoRepository::class)->buscarDeEmpresaOFallar($this->empresaId, $this->creditoId);
+        $credito = app(CreditoRepository::class)->buscarDeEmpresaOFallar($this->empresaId, $this->creditoId);
 
         $total = Dinero::cero();
         $totalPagado = Dinero::cero();
@@ -96,15 +98,37 @@ final class FuenteEstadoCuenta implements FuenteExportable
             'total' => $total,
             'pagado' => $totalPagado,
             'saldo_capital' => null,
-            'estado' => 'Total',
+            'estado' => 'Total del plan',
         ];
+
+        // La suma del plan incluye intereses futuros: lo que se debe hoy sale de la misma cotización del estado de cuenta.
+        $saldoAlDia = app(EstadoCuentaService::class)->saldoAlDia($credito, now('America/Bogota')->toDateString());
+
+        yield $this->filaResumen('Saldo de capital a la fecha', $saldoAlDia['capital_pendiente'] ?? app(CuotaService::class)->capitalPendiente($credito));
+        yield $this->filaResumen('Valor para pago total hoy', $saldoAlDia['total_pago_hoy'] ?? null);
     }
 
     public function totalFilas(): int
     {
         app(CreditoRepository::class)->buscarDeEmpresaOFallar($this->empresaId, $this->creditoId);
 
-        return app(CuotaRepository::class)->cursorDelCredito($this->creditoId)->count() + 1;
+        return app(CuotaRepository::class)->cursorDelCredito($this->creditoId)->count() + 3;
+    }
+
+    /** @return array<string, mixed> */
+    private function filaResumen(string $etiqueta, ?Dinero $valor): array
+    {
+        return [
+            'numero' => null,
+            'vencimiento' => null,
+            'fecha_pago' => null,
+            'capital' => null,
+            'intereses' => null,
+            'total' => $valor,
+            'pagado' => null,
+            'saldo_capital' => null,
+            'estado' => $etiqueta,
+        ];
     }
 
     public function filtrosAplicados(): array

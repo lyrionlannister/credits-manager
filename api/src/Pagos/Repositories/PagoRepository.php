@@ -77,10 +77,18 @@ class PagoRepository extends BaseRepository
         return $consulta->where('pagos.fecha_pago', '>=', $inicio)->where('pagos.fecha_pago', '<', $inicio->addMonth());
     }
 
-    public function porCredito(int $creditoId, string $direccion = 'desc'): Collection
+    /** `$conCuotas` trae las cuotas que cubrió cada pago (estado de cuenta); los demás listados no las necesitan. */
+    public function porCredito(int $creditoId, string $direccion = 'desc', bool $conCuotas = false): Collection
     {
+        $relaciones = ['recibo:id,pago_id,numero,estado', 'reversa:id,pago_id,fecha,motivo'];
+
+        if ($conCuotas) {
+            // `valor` y `valor_otros_gastos` los pide el accesor `valor_total_cuota` al serializar la cuota.
+            array_push($relaciones, 'detalles:id,pago_id,cuota_id', 'detalles.cuota:id,numero_cuota,valor,valor_otros_gastos');
+        }
+
         return $this->consulta()
-            ->with(['recibo:id,pago_id,numero,estado', 'reversa:id,pago_id,fecha,motivo'])
+            ->with($relaciones)
             ->where('credito_id', $creditoId)
             ->orderBy('fecha_pago', $direccion)
             ->get();

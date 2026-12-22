@@ -94,6 +94,11 @@ final class InformeContablePdf implements DocumentoPdf
         return $this->totales;
     }
 
+    public function anchoEtiquetaTotales(): int
+    {
+        return 50;
+    }
+
     public function secciones(): array
     {
         return $this->secciones;

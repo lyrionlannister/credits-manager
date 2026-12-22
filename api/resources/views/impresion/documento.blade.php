@@ -58,8 +58,9 @@
         .totales { width: 100%; border: 1px solid #d1d5db; }
         .totales td { padding: 5pt 6pt; border-bottom: 1px solid #d1d5db; }
         .totales tr:last-child td { border-bottom: 0; }
-        .totales .etiqueta { font-weight: bold; width: 50%; border-right: 1px solid #d1d5db; }
+        .totales .etiqueta { font-weight: bold; border-right: 1px solid #d1d5db; }
         .totales .valor { text-align: right; }
+        .totales tr.destacado td { font-weight: bold; font-size: 9pt; border-top: 1px solid #6b7280; }
 
         .pie { margin-top: 24pt; text-align: center; font-size: 6.5pt; color: #4b5563; line-height: 1.4; }
 
@@ -230,8 +231,8 @@
                 @if ($totales !== [])
                     <table class="totales">
                         @foreach ($totales as $total)
-                            <tr>
-                                <td class="etiqueta">{{ $total->etiqueta }}</td>
+                            <tr @if ($total->destacado) class="destacado" @endif>
+                                <td class="etiqueta" style="width: {{ $documento->anchoEtiquetaTotales() }}%;">{{ $total->etiqueta }}</td>
                                 <td class="valor">{{ $formateador->dinero($total->valor) }}</td>
                             </tr>
                         @endforeach

@@ -113,6 +113,11 @@ final class ComprobantePdf implements DocumentoPdf
         ];
     }
 
+    public function anchoEtiquetaTotales(): int
+    {
+        return 50;
+    }
+
     public function secciones(): array
     {
         $secciones = [

@@ -119,6 +119,11 @@ final class FacturaPdf implements DocumentoPdf
         return $totales;
     }
 
+    public function anchoEtiquetaTotales(): int
+    {
+        return 50;
+    }
+
     public function secciones(): array
     {
         $secciones = [new SeccionDocumento('Valor en letras', NumeroALetras::pesos($this->totales['total']))];
