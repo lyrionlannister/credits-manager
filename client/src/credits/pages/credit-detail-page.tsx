@@ -171,7 +171,7 @@ export const CreditDetailPage: FC = () => {
                             : undefined
                     }
                 />
-                <CreditMetricTile label={`Cuota ${credito.tipo_pago}`} value={formatMoney(credito.valor_cuota_total)} icon={CalendarClock} />
+                <CreditMetricTile label={`Cuota ${credito.tipo_pago}`} value={formatMoney(credito.cuota_vigente)} icon={CalendarClock} />
                 <CreditMetricTile label="Valor prestado" value={formatMoney(credito.valor_prestamo)} icon={Banknote} />
                 <CreditMetricTile label="Total a pagar" value={formatMoney(credito.valor_total_con_otros)} icon={Receipt} />
             </div>

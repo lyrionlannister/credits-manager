@@ -15,7 +15,7 @@ export const ClientCreditsTable: FC<ClientCreditsTableProps> = ({ creditos, onVi
             columns={[
                 { key: 'id', label: '#', render: (row) => `#${row.id}` },
                 { key: 'valor_prestamo', label: 'Valor', render: (row) => formatMoney(row.valor_prestamo) },
-                { key: 'valor_cuota_total', label: 'Cuota', render: (row) => formatMoney(row.valor_cuota_total) },
+                { key: 'cuota_vigente', label: 'Cuota', render: (row) => formatMoney(row.cuota_vigente) },
                 {
                     key: 'estado',
                     label: 'Estado',

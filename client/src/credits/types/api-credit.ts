@@ -24,8 +24,13 @@ export type ApiCredit = {
     plazo: number;
     tipo_pago: PaymentType;
     valor_cuota: string;
-    /** Cuota fija más otros gastos (lo que se cobra cada mes). Decimal string calculado por el servidor. */
+    /** Cuota de la cabecera más otros gastos: la base para crear o reprogramar el plan. Para mostrar, usar `cuota_vigente`. Decimal string. */
     valor_cuota_total: string;
+    /**
+     * Valor completo de la primera cuota pendiente o vencida del plan (la última si ya no queda ninguna; sin plan, la
+     * cabecera): lo que se cobra hoy. Decimal string. Presente en `GET /creditos` (filas) y `GET /creditos/{id}`.
+     */
+    cuota_vigente: string;
     /** Total a pagar del plan más los otros gastos de todas las cuotas. Decimal string calculado por el servidor. */
     valor_total_con_otros: string;
     valor_total: string;
