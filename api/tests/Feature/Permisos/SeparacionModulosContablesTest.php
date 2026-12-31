@@ -182,6 +182,7 @@ class SeparacionModulosContablesTest extends TestCase
             ['GET', '/api/v1/contabilidad/balance-prueba', ['informes_contables.listar_balance_prueba'], []],
             ['GET', '/api/v1/contabilidad/estados-financieros', ['informes_contables.listar_estados_financieros'], []],
             ['GET', '/api/v1/contabilidad/auxiliares', ['informes_contables.listar_auxiliares'], []],
+            ['GET', '/api/v1/contabilidad/intereses-terceros', ['informes_contables.listar_intereses_terceros'], []],
             ['GET', '/api/v1/contabilidad/conciliacion-apertura', ['informes_contables.listar_conciliacion_apertura'], []],
             ['POST', '/api/v1/contabilidad/libro-diario/exportar', ['informes_contables.exportar_libro_diario'], []],
             ['POST', '/api/v1/contabilidad/libro-diario/exportar', ['informes_contables.listar_libro_diario'], []],

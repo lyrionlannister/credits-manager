@@ -137,6 +137,7 @@ class PermisoConstants
         'informes_contables.listar_balance_prueba' => 'Ver balance de prueba',
         'informes_contables.listar_estados_financieros' => 'Ver estados financieros',
         'informes_contables.listar_auxiliares' => 'Ver auxiliares',
+        'informes_contables.listar_intereses_terceros' => 'Ver intereses por tercero',
         'informes_contables.listar_conciliacion_apertura' => 'Ver conciliación de apertura',
         'informes_contables.listar_controles_cierre' => 'Ver controles de cierre mensual',
         'informes_contables.ver_dashboard_contable' => 'Ver dashboard contable',
@@ -146,6 +147,7 @@ class PermisoConstants
         'informes_contables.exportar_balance_prueba' => 'Exportar balance de prueba',
         'informes_contables.exportar_estados_financieros' => 'Exportar estados financieros',
         'informes_contables.exportar_auxiliares' => 'Exportar auxiliares',
+        'informes_contables.exportar_intereses_terceros' => 'Exportar intereses por tercero',
         'informes_contables.imprimir' => 'Imprimir informes en PDF',
 
         'tributario.listar_tarifas_reteica' => 'Ver tarifas ReteICA',

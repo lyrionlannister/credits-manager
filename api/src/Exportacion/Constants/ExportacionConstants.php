@@ -37,6 +37,7 @@ class ExportacionConstants
         'contabilidad.balance_prueba' => ['informes_contables.exportar_balance_prueba'],
         'contabilidad.estados_financieros' => ['informes_contables.exportar_estados_financieros'],
         'contabilidad.auxiliar' => ['informes_contables.exportar_auxiliares'],
+        'contabilidad.intereses_terceros' => ['informes_contables.exportar_intereses_terceros'],
         'auditoria.bitacora' => ['auditoria.exportar_bitacora'],
     ];
 
