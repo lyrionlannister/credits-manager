@@ -16,7 +16,7 @@ const RUTAS: readonly (readonly [RegExp, PageSkeletonVariant])[] = [
 
     // Informes y ajustes: una tarjeta de filtros (o de parámetros) y debajo la de resultados.
     [
-        /^\/contabilidad\/(libro-diario|libro-mayor|caja-bancos|balance-prueba|estados-financieros|auxiliares|conciliacion-apertura|cuentas-por-pagar|cuentas-por-cobrar|reglas)$/,
+        /^\/contabilidad\/(libro-diario|libro-mayor|caja-bancos|balance-prueba|estados-financieros|auxiliares|intereses-terceros|conciliacion-apertura|cuentas-por-pagar|cuentas-por-cobrar|reglas)$/,
         'report',
     ],
     [/^\/(gastos\/por-centro-costo|cartera\/reporte-empleador|pagos\/buscar)$/, 'report'],

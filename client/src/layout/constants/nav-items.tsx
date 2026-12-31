@@ -414,6 +414,13 @@ export const NAV_ITEMS: NavItem[] = [
                 action: "listar_auxiliares",
             },
             {
+                name: "Intereses por Tercero",
+                path: "/contabilidad/intereses-terceros",
+                icon: HandCoins,
+                moduleKey: "informes_contables",
+                action: "listar_intereses_terceros",
+            },
+            {
                 name: "Controles de Cierre",
                 path: "/contabilidad/controles-cierre",
                 icon: ShieldCheck,

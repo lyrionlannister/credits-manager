@@ -18,6 +18,7 @@ use App\Contabilidad\Controllers\CentroCostoController;
 use App\Contabilidad\Controllers\ComprobanteController;
 use App\Contabilidad\Controllers\DashboardContableController;
 use App\Contabilidad\Controllers\DocumentoTerceroController;
+use App\Contabilidad\Controllers\InteresTerceroController;
 use App\Contabilidad\Controllers\PeriodoContableController;
 use App\Contabilidad\Controllers\PlanCuentaController;
 use App\Contabilidad\Controllers\ReglaContabilizacionController;
@@ -354,6 +355,8 @@ Route::middleware(['auth:sanctum', 'debe_cambiar_clave', 'soporte.solo_lectura']
     Route::get('/contabilidad/auxiliares', [AuxiliarContableController::class, 'index'])->middleware('permiso:informes_contables,listar_auxiliares');
     Route::post('/contabilidad/auxiliares/exportar', [AuxiliarContableController::class, 'exportar'])->middleware(['permiso:informes_contables,listar_auxiliares', 'exportacion:contabilidad.auxiliar']);
     Route::get('/contabilidad/auxiliares/pdf', [AuxiliarContableController::class, 'pdf'])->middleware(['permiso:informes_contables,listar_auxiliares', 'permiso:informes_contables,imprimir']);
+    Route::get('/contabilidad/intereses-terceros', [InteresTerceroController::class, 'index'])->middleware('permiso:informes_contables,listar_intereses_terceros');
+    Route::post('/contabilidad/intereses-terceros/exportar', [InteresTerceroController::class, 'exportar'])->middleware(['permiso:informes_contables,listar_intereses_terceros', 'exportacion:contabilidad.intereses_terceros']);
 
     // Importaciones: la ruta pide algún permiso de hoja; el servicio exige el de la hoja de cada carga o guía.
     Route::prefix('importaciones')->middleware('algun_permiso:'.implode(',', ImportacionConstants::PERMISOS_IMPORTAR))->group(function () {

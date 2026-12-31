@@ -48,6 +48,7 @@ const ReconciliationMatchingPage = lazyPage(() => import('./reconciliation/pages
 const PeriodsPage = lazyPage(() => import('./accounting/pages/periods-page'), 'PeriodsPage');
 const PostingRulesPage = lazyPage(() => import('./accounting/pages/posting-rules-page'), 'PostingRulesPage');
 const TrialBalancePage = lazyPage(() => import('./accounting/pages/trial-balance-page'), 'TrialBalancePage');
+const ThirdPartyInterestPage = lazyPage(() => import('./accounting/pages/third-party-interest-page'), 'ThirdPartyInterestPage');
 const AuxiliariesPage = lazyPage(() => import('./accounting/pages/auxiliaries-page'), 'AuxiliariesPage');
 const OpeningReconciliationPage = lazyPage(() => import('./accounting/pages/opening-reconciliation-page'), 'OpeningReconciliationPage');
 const ClosingControlsPage = lazyPage(() => import('./accounting/pages/closing-controls-page'), 'ClosingControlsPage');
@@ -802,6 +803,14 @@ const routes: RouteObject[] = [
                         element: (
                             <RequireModulePermission modulo="informes_contables" accion="listar_auxiliares">
                                 <AuxiliariesPage />
+                            </RequireModulePermission>
+                        ),
+                    },
+                    {
+                        path: 'contabilidad/intereses-terceros',
+                        element: (
+                            <RequireModulePermission modulo="informes_contables" accion="listar_intereses_terceros">
+                                <ThirdPartyInterestPage />
                             </RequireModulePermission>
                         ),
                     },

@@ -66,6 +66,7 @@ class PermisosExportacionPorReporteTest extends TestCase
             ['/api/v1/contabilidad/balance-prueba/exportar', 'contabilidad.balance_prueba', ['informes_contables.listar_balance_prueba']],
             ['/api/v1/contabilidad/estados-financieros/exportar', 'contabilidad.estados_financieros', ['informes_contables.listar_estados_financieros']],
             ['/api/v1/contabilidad/auxiliares/exportar', 'contabilidad.auxiliar', ['informes_contables.listar_auxiliares']],
+            ['/api/v1/contabilidad/intereses-terceros/exportar', 'contabilidad.intereses_terceros', ['informes_contables.listar_intereses_terceros']],
             ['/api/v1/auditoria/bitacora/exportar', 'auditoria.bitacora', ['auditoria.listar']],
         ];
     }
