@@ -27,8 +27,8 @@ class CalendarioControllerTest extends TestCase
         // El mes objetivo debe ser futuro de verdad: si cayera en el pasado,
         // `actualizarVencidas()` pasaría la cuota "pendiente" a "vencida" antes de
         // pintarla, y dejaría de haber ninguna cuota realmente en warning que probar.
-        $mesObjetivo = now()->addMonths(2);
-        $otroMes = now()->addMonths(3);
+        $mesObjetivo = now()->startOfMonth()->addMonths(2);
+        $otroMes = now()->startOfMonth()->addMonths(3);
 
         $pagada = $this->crearCuota($credito, ['numero_cuota' => 1, 'fecha_vencimiento' => $mesObjetivo->copy()->day(5), 'valor' => 100, 'valor_pagado' => 100, 'estado' => 'pagada']);
         $vencida = $this->crearCuota($credito, ['numero_cuota' => 2, 'fecha_vencimiento' => $mesObjetivo->copy()->day(10), 'estado' => 'vencida']);
